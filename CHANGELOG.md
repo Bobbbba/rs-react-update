@@ -10,3 +10,17 @@
 - **Decision & justification:** Скачал браузеры через `pnpm exec playwright install chromium chromium-headless-shell`, потому что Playwright ищет собственные сборки в кэше `ms-playwright`, а начиная с новых версий headless-режим использует отдельный `chromium-headless-shell`, которого не хватало для `pnpm e2e`.
 - **Concepts explained:** Разница между npm-пакетом Playwright и бинарниками браузеров; причина ошибки `Executable doesn't exist`; зачем нужен `chromium-headless-shell` в headless-режиме; как `pnpm e2e` поднимает `vite preview` на порту 4173 и запускает тесты.
 - **TODO:** Установить `react-router`, настроить `BrowserRouter` с `basename={import.meta.env.BASE_URL}` и создать `Layout` с навигацией и `<Outlet />`.
+
+## 2026-12-21 — React Router declarative setup, nested Layout, About and 404 pages
+
+- **Did:** Установил `react-router`, подключил `BrowserRouter` с `basename={import.meta.env.BASE_URL}` в `main.tsx`, настроил маршруты `Routes`/`Route` с вложенным `Layout` через `<Outlet />`, создал страницы `CatalogPage`, `AboutPage` и `NotFoundPage`.
+- **Options considered:**
+  1. Роутер: React Router (Declarative mode vs Data mode) или TanStack Router.
+  2. URL-схема: query-параметры (`/?page=2&search=rick&details=1`) или path-параметры (`/page/2/details/1`).
+  3. Структура E2E: page-object helpers (`e2e/helpers/`) или inline-селекторы в каждом spec-файле.
+
+  Критерии: простота юнит-тестирования маршрутизации, синхронизация состояния UI с URL, переиспользуемость E2E-сценариев и минимум boilerplate.
+
+- **Decision & justification:** Выбрал React Router в Declarative mode, потому что его проще тестировать через `MemoryRouter` с `initialEntries` без создания полноценного data-router; для URL выбрал query-параметры (`?page=2&search=rick&details=1`), так как `useSearchParams` даёт единый источник правды и позволяет легко сбрасывать страницу на 1 при поиске; для E2E выбрал page-object helpers в `e2e/helpers/`, чтобы переиспользовать селекторы и действия между сценариями.
+- **Concepts explained:** Разница между Declarative и Data mode в React Router v7; как `MemoryRouter` изолирует тесты от браузерной истории; зачем `BrowserRouter` выносится в `main.tsx`, чтобы `App` оставался тестируемым; как `basename` работает при деплое в подкаталог GitHub Pages.
+- **TODO:** Реализовать загрузку списка персонажей с Rick & Morty API, синхронизацию `page` и `search` через `useSearchParams` и master-detail через `<Outlet />`.
