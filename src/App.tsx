@@ -6,17 +6,26 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
-import { Route, Routes } from 'react-router';
+import { Route, Routes, useParams } from 'react-router';
 import { Layout } from './components/Layout';
 import { AboutPage } from './pages/AboutPage';
 import { CatalogPage } from './pages/CatalogPage';
+import { CharacterDetails } from './pages/CharacterDetails';
 import { NotFoundPage } from './pages/NotFoundPage';
+
+function CharacterDetailsWithKey() {
+  const { id } = useParams();
+  return <CharacterDetails key={id} />;
+}
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<Layout />}>
-        <Route index element={<CatalogPage />} />
+        <Route element={<CatalogPage />}>
+          <Route index element={null} />
+          <Route path="character/:id" element={<CharacterDetailsWithKey />} />
+        </Route>
         <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
