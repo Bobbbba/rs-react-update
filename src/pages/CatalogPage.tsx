@@ -36,12 +36,7 @@ function CharacterList({
               to={`/character/${char.id}?${params.toString()}`}
               className="character-card__link"
             >
-              <img
-                src={char.image}
-                alt={char.name}
-                className="character-card__image"
-                loading="lazy"
-              />
+              <img src={char.image} alt="" className="character-card__image" loading="lazy" />
               <h3 className="character-card__name">{char.name}</h3>
             </Link>
           </li>

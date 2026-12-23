@@ -75,3 +75,11 @@
 - **Decision & justification:** Выбрал `ignorePatterns` в `.oxfmtrc.json`, так как это рекомендуемый способ для Oxfmt; файл `404.html` является служебным SPA-fallback и не должен проверяться форматтером. Перемещение в `public/` гарантирует корректное копирование в `dist`.
 - **Concepts explained:** Почему `oxfmt --check .` падает в CI; как работает `ignorePatterns` и почему `.oxfmtignore` не используется; зачем `404.html` должен лежать в `public/`.
 - **TODO:** Убедиться, что workflow `Deploy course modules to Pages` проходит после пуша и сайт обновляется.
+
+## 2026-12-24 — Unit tests and coverage thresholds
+
+- **Did:** Написаны unit-тесты (Vitest + RTL + MSW) для `rickAndMortyApi` (список, 404, ошибка 500, детали), `SearchForm` (обрезка пробелов, пустой ввод), `CharacterDetails` (загрузка, отображение, ошибка 404, ссылка Close с сохранением `page`/`search`) и `App` (редирект `?page=1`, About, 404, пагинация Prev/Next, поиск со сбросом на 1, пустое состояние, master-detail). В `coverage.exclude` добавлены `src/mocks/**`, чтобы моки не влияли на метрики. Покрытие: statements 90.65%, branches 75.86%, functions 96.55%, lines 93.4%.
+- **Options considered:** Тестировать только роутинг smoke-тестами vs покрыть API-клиент, формы, детали и пользовательские сценарии каталога; включать ли `src/mocks/**` в coverage.
+- **Decision & justification:** Покрыл ключевые пользовательские сценарии и API-клиент, а моки исключил из coverage, потому что это тестовая инфраструктура. Это даёт выполнение порогов из `vite.config.ts` без снижения требований.
+- **Concepts explained:** Как MSW перехватывает запросы в `vitest.setup.ts`; почему `server.use(...)` переопределяет handler для конкретного теста; как `findBy*` ждёт асинхронную загрузку; почему `src/mocks/**` стоит исключать из coverage.
+- **TODO:** Добавить Playwright E2E-сценарии (Feature 9) в `e2e/`: пагинация, поиск, master-detail (открытие/закрытие), 404; прогнать `pnpm e2e`; запушить и убедиться, что CI и деплой на GitHub Pages прошли.
