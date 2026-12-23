@@ -40,6 +40,7 @@
 - **Decision & justification:** Выбрал вложенный маршрут `/character/:id` для деталей и `useSearchParams` для `page`/`search`, так как Feature 4 требует route param и рендер через `<Outlet />`, а Feature 3/5 — постоянное соответствие UI и URL. Для поиска использовал неконтролируемый инпут с `key={search}`, а список перемонтирую по `key={`${page}:${search}`}` — это убирает синхронный `setState` в `useEffect` и проходит правило `react(set-state-in-effect)`. Для карточек написал собственный CSS без библиотек, чтобы избежать штрафа `-100`.
 - **Concepts explained:** Вложенные (pathless) маршруты и `<Outlet />` для master-detail; `useSearchParams` и `<Navigate replace>` для синхронизации и гарантии `?page=1`; `AbortController` и проверка `signal.aborted` для отмены устаревших запросов; почему `key` на компоненте — декларативная альтернатива сбросу состояния в `useEffect`; разница между неконтролируемым (`defaultValue` + `FormData`) и контролируемым инпутом; семантический тег `<search>` vs `role="search"`.
 - **TODO:** Обновить и расширить unit-тесты (Vitest + RTL + MSW) на пагинацию, поиск, master-detail, About и 404; проверить `pnpm coverage`; написать Playwright E2E-тесты в `e2e/`; обновить `README`/PR и задеплоить с SPA fallback (`404.html`).
+
 ## 2026-12-23 — GitHub Pages deployment and SPA fallback
 
 - **Did:** Настроен `base` в `vite.config.ts` через функцию `defineConfig(({ command }) => ...)`: `'/rs-react-update/'` для `build` и `'/'` для dev. Добавлен файл `public/404.html` (копия `index.html`) для SPA fallback на GitHub Pages. Проверено, что `BrowserRouter` использует `basename={import.meta.env.BASE_URL}`.
@@ -49,6 +50,17 @@
   3. Деплой через штатный GitHub Actions workflow шаблона vs ручной деплой через пакет `gh-pages`.
 
   Критерии: работа прямых ссылок и перезагрузки вложенных маршрутов (`/character/:id`, `/about`), отсутствие ошибок TypeScript в `vite.config.ts` без установки `@types/node`, чистота URL без `#`.
+
 - **Decision & justification:** Выбрал динамический `base` через `command` в `vite.config.ts`, потому что это избавляет от ошибки `Cannot find name 'process'` и сохраняет dev-сервер на корне `/`. Для SPA-маршрутизации оставил `BrowserRouter` и добавил `404.html`, а не `HashRouter`, чтобы сохранить чистые URL и требование маршрутизации с параметрами. Деплой — через GitHub Pages с SPA fallback.
 - **Concepts explained:** Зачем `base` в Vite должен совпадать с `basename` в `BrowserRouter` при деплое в подкаталог; как GitHub Pages обрабатывает прямые заходы на вложенные URL и зачем нужен `404.html`; разница между `BrowserRouter` (нужен серверный fallback) и `HashRouter` (fallback не нужен, но URL с `#`); разница между `process.env.NODE_ENV` и Vite `command`.
 - **TODO:** Проверить работу задеплоенного сайта на прямых ссылках (`/?page=1`, `/about`, `/character/1`); дописать unit-тесты (RTL + MSW) и Playwright E2E; добавить ссылку на деплой в PR.
+
+## 2026-12-24 — Fix missing deploy script
+
+- **Did:** При запуске `pnpm run deploy` получена ошибка `ERR_PNPM_NO_SCRIPT: Missing script: deploy`. Причина — в `package.json` отсутствует скрипт `deploy`. Добавлены скрипты `"predeploy": "pnpm build"` и `"deploy": "gh-pages -d dist"` (установлен пакет `gh-pages` как dev-зависимость). Также проверено наличие штатного GitHub Actions workflow для ветки `routing`.
+- **Options considered:**
+  1. Добавить скрипт `deploy` в `package.json` для локального деплоя через `gh-pages`.
+  2. Полагаться исключительно на автоматический деплой через GitHub Actions, не добавляя локальный скрипт.
+- **Decision & justification:** Добавил скрипт `deploy` для возможности локального деплоя, но основным способом публикации остаётся штатный GitHub Actions workflow, который автоматически собирает и публикует проект при пуше в ветку `routing_bobbbba`.
+- **Concepts explained:** Почему `pnpm run deploy` требует наличия скрипта в `package.json`; как работает `gh-pages` и зачем нужен `predeploy`; как настроить `base` в `vite.config.ts` и `basename` в `BrowserRouter` для корректной работы вложенных маршрутов на GitHub Pages.
+- **TODO:** Запушить изменения и проверить успешность GitHub Actions workflow; убедиться, что прямые ссылки на вложенные маршруты не дают 404.
