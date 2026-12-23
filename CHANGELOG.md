@@ -91,3 +91,14 @@
 - **Decision & justification:** Вынес `CharacterDetailsCard`, так как это уменьшает размер `CharacterDetails` ниже лимита 50 строк, сохраняет читаемость и не требует отключения `oxlint`.
 - **Concepts explained:** Зачем разделять логику загрузки и презентационную разметку; как `max-lines-per-function` подталкивает к декомпозиции компонентов.
 - **TODO:** Написать Playwright E2E-тесты и проверить деплой на GitHub Pages.
+
+## 2026-12-24 — Playwright E2E tests with page-object helpers
+
+- **Did:** Добавлены E2E-тесты Playwright в `e2e/`: пагинация (`catalog-pagination.spec.ts`), поиск со сбросом на 1 (`catalog-search.spec.ts`), открытие и закрытие панели деталей (`catalog-details.spec.ts`), страница 404 (`not-found.spec.ts`). Вынесены хелперы: page object `CatalogPage` (`e2e/helpers/catalog.page.ts`) с `APP_BASE`, соответствующим production `base`, и мок API/картинок через `page.route` (`e2e/helpers/mockApi.ts`). Настроен запуск против собранного приложения (`pnpm build && vite preview --port 4173`) в headless Chromium.
+- **Options considered:**
+  1. Inline-селекторы в каждом spec-файле vs page-object helpers в `e2e/helpers/`.
+  2. Запросы к реальному Rick & Morty API vs детерминированный мок через `page.route`.
+  3. Оставить стартовый `e2e/example.spec.ts` vs заменить на E2E-сценарии каталога.
+- **Decision & justification:** Выбрал page-object helpers в `e2e/helpers/`, чтобы переиспользовать селекторы и навигацию с учётом production `base`. Для стабильности headless-прогона в CI замокал API и изображения через `page.route` — тесты не зависят от доступности внешнего API и сетевых задержек. `APP_BASE` выровнен с `base` в `vite.config.ts` (`/rs-react-update`).
+- **Concepts explained:** Как `webServer` в `playwright.config.ts` поднимает `vite preview` перед E2E; как `page.route` перехватывает fetch и запросы картинок; почему важно совпадение `base` в Vite и базового пути в E2E при деплое в подкаталог; зачем нужен page object при изменении вёрстки.
+- **TODO:** Запушить ветку `routing_bobbbba`, проверить прохождение GitHub Actions (format, lint, coverage, build, deploy), убедиться, что задеплоенный сайт открывается по правильному пути и прямые ссылки работают, добавить ссылку на деплой в описание PR.
