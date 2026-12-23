@@ -64,3 +64,14 @@
 - **Decision & justification:** Добавил скрипт `deploy` для возможности локального деплоя, но основным способом публикации остаётся штатный GitHub Actions workflow, который автоматически собирает и публикует проект при пуше в ветку `routing_bobbbba`.
 - **Concepts explained:** Почему `pnpm run deploy` требует наличия скрипта в `package.json`; как работает `gh-pages` и зачем нужен `predeploy`; как настроить `base` в `vite.config.ts` и `basename` в `BrowserRouter` для корректной работы вложенных маршрутов на GitHub Pages.
 - **TODO:** Запушить изменения и проверить успешность GitHub Actions workflow; убедиться, что прямые ссылки на вложенные маршруты не дают 404.
+
+## 2026-12-24 — Exclude SPA fallback from Oxfmt and fix CI deploy
+
+- **Did:** Исключил `src/public/404.html` и `public/404.html` из форматирования Oxfmt через `ignorePatterns` в `.oxfmtrc.json`. Переместил `404.html` в `public/`, чтобы Vite копировал его в `dist` как SPA-fallback.
+- **Options considered:**
+  1. Добавить `404.html` в `ignorePatterns` в `.oxfmtrc.json`.
+  2. Добавить `404.html` в `.prettierignore`.
+  3. Отформатировать `404.html` вручную и не исключать его.
+- **Decision & justification:** Выбрал `ignorePatterns` в `.oxfmtrc.json`, так как это рекомендуемый способ для Oxfmt; файл `404.html` является служебным SPA-fallback и не должен проверяться форматтером. Перемещение в `public/` гарантирует корректное копирование в `dist`.
+- **Concepts explained:** Почему `oxfmt --check .` падает в CI; как работает `ignorePatterns` и почему `.oxfmtignore` не используется; зачем `404.html` должен лежать в `public/`.
+- **TODO:** Убедиться, что workflow `Deploy course modules to Pages` проходит после пуша и сайт обновляется.
