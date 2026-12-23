@@ -83,3 +83,11 @@
 - **Decision & justification:** Покрыл ключевые пользовательские сценарии и API-клиент, а моки исключил из coverage, потому что это тестовая инфраструктура. Это даёт выполнение порогов из `vite.config.ts` без снижения требований.
 - **Concepts explained:** Как MSW перехватывает запросы в `vitest.setup.ts`; почему `server.use(...)` переопределяет handler для конкретного теста; как `findBy*` ждёт асинхронную загрузку; почему `src/mocks/**` стоит исключать из coverage.
 - **TODO:** Добавить Playwright E2E-сценарии (Feature 9) в `e2e/`: пагинация, поиск, master-detail (открытие/закрытие), 404; прогнать `pnpm e2e`; запушить и убедиться, что CI и деплой на GitHub Pages прошли.
+
+## 2026-12-24 — Split CharacterDetails into card subcomponent
+
+- **Did:** Вынес презентационную разметку карточки деталей в `CharacterDetailsCard`, чтобы убрать предупреждение `max-lines-per-function` в `CharacterDetails` (67 строк > 50).
+- **Options considered:** Оставить всё в одном компоненте с подавлением правила vs вынести подкомпонент.
+- **Decision & justification:** Вынес `CharacterDetailsCard`, так как это уменьшает размер `CharacterDetails` ниже лимита 50 строк, сохраняет читаемость и не требует отключения `oxlint`.
+- **Concepts explained:** Зачем разделять логику загрузки и презентационную разметку; как `max-lines-per-function` подталкивает к декомпозиции компонентов.
+- **TODO:** Написать Playwright E2E-тесты и проверить деплой на GitHub Pages.

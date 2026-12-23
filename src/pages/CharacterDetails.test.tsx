@@ -19,7 +19,7 @@ describe('CharacterDetails', () => {
     expect(screen.getByText(/loading details/iu)).toBeInTheDocument();
 
     expect(await screen.findByRole('heading', { name: 'Rick Sanchez' })).toBeInTheDocument();
-    expect(screen.getByText(/status: alive/iu)).toBeInTheDocument();
+    expect(screen.getByText(/status:/iu)).toHaveTextContent(/alive/iu);
     expect(screen.getByRole('img', { name: 'Rick Sanchez' })).toBeInTheDocument();
 
     const closeLink = screen.getByRole('link', { name: /close/iu });

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
+import { Link, Navigate, useOutlet, useLocation, useSearchParams } from 'react-router';
 import { fetchCharacters } from '../api/rickAndMortyApi';
 import type { Character, CharacterInfo } from '../api/rickAndMortyApi';
 import { SearchForm } from './SearchForm';
@@ -127,6 +127,7 @@ function CharacterListContent({ page, search, onPageChange }: CharacterListConte
 export function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
+  const outlet = useOutlet();
 
   if (!searchParams.has('page')) {
     const next = new URLSearchParams(searchParams);
@@ -157,8 +158,8 @@ export function CatalogPage() {
         <SearchForm search={search} onSubmit={handleSearch} />
       </div>
 
-      <div className="catalog-layout">
-        <div>
+      <div className={`catalog-layout${outlet ? ' catalog-layout--with-details' : ''}`}>
+        <div className="catalog-list">
           <CharacterListContent
             key={`${page}:${search}`}
             page={page}
@@ -166,7 +167,7 @@ export function CatalogPage() {
             onPageChange={handlePageChange}
           />
         </div>
-        <Outlet />
+        {outlet}
       </div>
     </div>
   );

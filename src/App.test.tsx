@@ -75,7 +75,7 @@ describe('App master-detail', () => {
     renderApp('/?page=1');
 
     await user.click(await screen.findByRole('link', { name: 'Rick Sanchez' }));
-    expect(await screen.findByText(/status: alive/iu)).toBeInTheDocument();
+    expect(await screen.findByText(/status:/iu)).toHaveTextContent(/alive/iu);
 
     await user.click(screen.getByRole('link', { name: /close/iu }));
     expect(await screen.findByText('Character 2')).toBeInTheDocument();
