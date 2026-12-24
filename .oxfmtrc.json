@@ -12,6 +12,7 @@
     ".agents",
     ".claude",
     ".codex",
-    ".cursor"
+    ".cursor",
+    "public/404.html"
   ]
 }
